@@ -1,0 +1,87 @@
+## Theory vs Observation Summary
+
+Representative comparisons between structural predictions and observed reference values.  
+Detailed numerical outputs are reproduced by running the corresponding paper scripts.
+
+### Cosmology
+
+| Case | $\Omega_\Lambda$ | $\Omega_{dm}$ | $\Omega_b$ | $\Omega_m$ | $Q$ |
+|---|---:|---:|---:|---:|---:|
+| $R(q)$ universe | 0.684211 | 0.267206 | 0.048583 | 0.315789 | 1.000000 |
+| $S(q^2)$ universe | 0.563636 | 0.323754 | 0.112610 | 0.436364 | 1.000000 |
+| Planck 2018 Plik best fit | 0.684200 | 0.266411 | 0.049389 | 0.315800 | 0.991848 |
+| DESI+CMB+Pantheon+ | 0.688600 | 0.262734 | 0.048666 | 0.311400 | 0.982114 |
+| DESI+CMB+DESY5 | 0.680900 | 0.269305 | 0.049795 | 0.319100 | 1.000530 |
+
+### Electromagnetic Coupling and Mass Hierarchy
+
+| Quantity | Theory | Observation | σ |
+|---|---:|---:|---:|
+| $\alpha^{-1}$ | 137.035999177055 | 137.035999177000 | +0.002638 |
+| $m_p/m_e$ | 1836.152673425975 | 1836.152673426000 | -0.000791 |
+| $m_n/m_e$ | 1838.683662002614 | 1838.683662000000 | +0.003533 |
+| $m_\mu/m_e$ | 206.768282701257 | 206.768282700000 | +0.000273 |
+| $m_\tau / m_\mu$ | 16.817031722054 | 16.817000000000 | +0.028838 |
+| $m_\tau / m_e$ | 3477.228769301753 | 3477.230000000000 | -0.005351 |
+| $m_e c^2$ [MeV] | 0.510998950690048 | 0.510998950690 | +0.000301 |
+
+### Gravity
+
+| Quantity | Theory | Observation | σ |
+|---|---:|---:|---:|
+| $G$ | 6.674338186956e-11 | 6.674300000000e-11 | +0.254580 |
+| $M_Pl$ [kg] | 2.176428116519e-8 | 2.176434000000e-8 | -0.245145 |
+| $M_p$ [kg] | 1.672621925955e-27 | 1.672621925950e-27 | +0.009054 |
+| $M_e$ [kg] | 9.109383713904e-31 | 9.109383713900e-31 | +0.001533 |
+
+### Quark Masses
+
+| Quark | Theory | Observation | σ |
+|---|---:|---:|---:|
+| $m_u$ | 2.145131 MeV | 2.160000 MeV | -0.212414 |
+| $m_d$ | 4.647784 MeV | 4.700000 MeV | -0.745945 |
+| $m_c$ | 1273.622696 MeV | 1273.000000 MeV | +0.135369 |
+| $m_s$ | 93.555391 MeV | 93.500000 MeV | +0.069239 |
+| $m_t$ | 173.012622 GeV | 172.560000 GeV | +1.460070 |
+| $m_b$ | 4.184843 GeV | 4.183000 GeV | +0.263329 |
+
+### Neutrino Masses
+
+| Quantity | Prediction |
+|---|---:|
+| $m_{\nu1}$ [eV] | 0.022460 |
+| $m_{\nu2}$ [eV] | 0.024055 |
+| $m_{\nu3}$ [eV] | 0.055287 |
+| $\sum m_\nu$ [eV] | 0.101802 |
+
+| Quantity | Theory | Observation | σ |
+|---|---:|---:|---:|
+| $\Delta m_{21}^2$ [eV²] | 7.418258e-5 | 7.500000e-5 | -0.430222 |
+| $\Delta m_{32}^2$ [eV²] | 2.477963e-3 | 2.451000e-3 | +1.037042 |
+
+
+### Higgs, Electroweak, and Strong-Coupling Scales
+
+| Quantity | Structural value | Reference value | Relative difference | σ |
+|---|---:|---:|---:|---:|
+| $m_H$ [GeV] | 125.111576 | 125.200000 | -0.070626 % | -0.803857 |
+| $v$ [GeV] | 246.221008 | 246.219700 | +0.000531 % | — |
+| $y_e$ | 2.9350121385e-6 | 2.935028e-6 | -0.000540 % | — |
+| $\sin^2\theta_W$ | 0.223215151 | 0.223202700 | +0.005578 % | — |
+| $m_W$ [GeV] | 80.368483 | 80.369200 | -0.000892 % | — |
+| $m_Z$ [GeV] | 91.187519 | 91.187600 | -0.000089 % | — |
+| $\alpha_s(m_Z)$ | 0.118646014 | 0.118000000 | +0.547469 % | +0.717793 |
+
+### Cosmological and Local Kinematic Scales
+
+| Quantity | Structural value | Reference value | Relative difference | σ |
+|---|---:|---:|---:|---:|
+| $H_{\mathrm{st}}$ [km s⁻¹ Mpc⁻¹] | 67.327754811 | 67.32[^1] | +0.011519 % | — |
+| $H_{\mathrm{ladder,st}}$ [km s⁻¹ Mpc⁻¹] | 72.938401045 | $73.04\pm1.04$[^2] | -0.139100 % | -0.097691 |
+| $a_{\mathrm{st}}$ [m s⁻²] | $1.199884047\times10^{-10}$ | $1.20\times10^{-10}$[^3] | -0.009663 % | — |
+| $v_{\mathrm{LS,st}}$ [km s⁻¹] | 630.450072078 | $631\pm20$[^4] | -0.087152 % | -0.027496 |
+
+[^1]: Planck 2018 base-ΛCDM Plik best-fit value.
+[^2]: SH0ES Cepheid–SN Ia distance-ladder measurement.
+[^3]: Radial-acceleration-relation characteristic scale. The source separately quotes random and systematic uncertainties.
+[^4]: Local Sheet velocity relative to the CMB frame.
