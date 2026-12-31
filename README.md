@@ -36,9 +36,10 @@ Run all seven numbered papers with `python run_papers.py --all`. The [reproducti
 | Study | Main question | Publication |
 |---|---|---|
 | [Minimal axioms](docs/03-definitions.md) | How does the update rule generate the two structural ratios? | [Zenodo](https://doi.org/10.5281/zenodo.18371034) |
-| [Fano response geometry](docs/publications.md#mathematical-model) | How does the geometry of the Fano plane enter the model for nucleon mass ratios? | [Zenodo](https://doi.org/10.5281/zenodo.25659462) |
+| The Vacancy Axiom | How can the contributions from individual parents change while the total inherited by each child stays fixed? | [Zenodo](https://doi.org/10.5281/zenodo.25832069) |
+| [Fano response geometry](docs/publications.md#mathematical-model) | How does signal-to-noise selection lead to the Fano plane, and how does the model use it to calculate nucleon mass ratios? | [Zenodo](https://doi.org/10.5281/zenodo.25659462) |
 
-The [gravity extension](docs/publications.md#gravity) uses the same proton index to calculate the fine-structure constant and tests a shared correction for the electron and proton masses.
+The [Fano model (SNR v1.1)](#fano-response-geometry-snr-v11) connects conservative transfers to a model of charged-lepton mass ratios. The [gravity extension](docs/publications.md#gravity) uses the same proton index to calculate the fine-structure constant and tests a shared correction for the electron and proton masses.
 
 ## Physical applications
 
@@ -56,20 +57,31 @@ The IDs match the launcher. Follow a topic for the equations or a module name fo
 
 ## Verification
 
-Run these checks independently of the numbered paper launcher.
+Run these checks from the repository root. Each script runs independently of the numbered paper launcher.
 
-| Study | Verification script |
-|---|---|
-| Minimal axioms | [`finite_geometric_verification.py`](verification/finite_geometric_verification.py) |
-| Fano response geometry | [`structural_origin_of_fano_response_geometry_v1.0_verify.py`](verification/structural_origin_of_fano_response_geometry_v1.0_verify.py) |
-| Gravity | [`structural_origin_of_gravity_v1.1_verify.py`](verification/structural_origin_of_gravity_v1.1_verify.py) |
+| Study | Version | Verification script |
+|---|---|---|
+| Minimal axioms | v1.3 | [`finite_geometric_verification_v1.3.py`](verification/finite_geometric_verification_v1.3.py) |
+| The Vacancy Axiom | v1.0 | [`vacancy_axiom_v1.0_verify.py`](verification/vacancy_axiom_v1.0_verify.py) |
+| Fano response geometry (SNR) | v1.1 | [`structural_origin_of_fano_response_geometry_v1.1_verify.py`](verification/structural_origin_of_fano_response_geometry_v1.1_verify.py) |
+| Gravity | v1.1 | [`structural_origin_of_gravity_v1.1_verify.py`](verification/structural_origin_of_gravity_v1.1_verify.py) |
 
-See the [verification instructions](docs/17-reproduction.md#verification) for dependencies, commands and expected output.
+```bash
+python verification/finite_geometric_verification_v1.3.py
+python verification/vacancy_axiom_v1.0_verify.py
+python verification/structural_origin_of_fano_response_geometry_v1.1_verify.py
+python verification/structural_origin_of_gravity_v1.1_verify.py
+```
+
+For the [SNR v1.1 results](#fano-response-geometry-snr-v11), Appendix E of the [Fano paper](https://doi.org/10.5281/zenodo.25659462) also includes a compact Python program. Both the compact program and the SNR verification script use Python 3.10 or later and the standard library. Add `--sensitivity` to the SNR verification command to run the optional sensitivity scan.
+
+See the [verification instructions](docs/17-reproduction.md#verification) for dependencies and expected output.
 
 ## Theory vs Observation Summary
 
-Representative comparisons between structural predictions and observed reference values.  
-Detailed numerical outputs are reproduced by running the corresponding paper scripts.
+[SNR v1.1](#fano-response-geometry-snr-v11) · [Gravity v1.1](#gravity-v11) · [Cosmology](#cosmology)
+
+In the two v1.1 tables, $z$ is the model value minus the reference value, divided by the quoted standard uncertainty. Parentheses give the uncertainty in the last digits. The papers calculate residuals before rounding the displayed values. These retrospective comparisons share inputs and do not provide independent tests of the model.
 
 ### Cosmology
 
@@ -108,9 +120,23 @@ pie
 | $m_\tau / m_e$ | 3477.228769301753 | 3477.230000000000 | -0.005351 |
 | $m_e c^2$ [MeV] | 0.510998950690048 | 0.510998950690 | +0.000301 |
 
+### Fano Response Geometry (SNR v1.1)
+
+The [Fano paper](https://doi.org/10.5281/zenodo.25659462) retains the v1.0 nucleon calculation and extends the comparison to the inverse fine-structure constant and the muon and tau mass ratios. The table below uses the Fano model. The preceding table uses the separate electromagnetic model.
+
+| Quantity | Model value | CODATA 2022 | $z$ |
+|---|---:|---:|---:|
+| $\alpha^{-1}$ | 137.035999177034716 | 137.035999177(21) | +0.001653 |
+| $m_p/m_e$ | 1836.152673426633111 | 1836.152673426(32) | +0.019785 |
+| $m_n/m_e$ | 1838.683661967779108 | 1838.68366200(52) | -0.043542 |
+| $m_\mu/m_e$ | 206.768282784724758 | 206.7682827(46) | +0.018418 |
+| $m_\tau/m_e$ | 3477.229419365928259 | 3477.23(23) | -0.002524 |
+
 ### Gravity
 
-These are the repository baseline values. See the [comparison of gravity models](docs/publications.md#gravity) for the extended calculation.
+#### Repository baseline
+
+The numbered launcher runs `paper3_gravity`. Its baseline results are shown here for comparison with the [v1.1 extension](#gravity-v11).
 
 | Quantity | Theory | Observation | σ |
 |---|---:|---:|---:|
@@ -118,6 +144,20 @@ These are the repository baseline values. See the [comparison of gravity models]
 | $M_Pl$ [kg] | 2.176428116519e-8 | 2.176434000000e-8 | -0.245145 |
 | $M_p$ [kg] | 1.672621925955e-27 | 1.672621925950e-27 | +0.009054 |
 | $M_e$ [kg] | 9.109383713904e-31 | 9.109383713900e-31 | +0.001533 |
+
+#### Gravity v1.1
+
+The [extended gravity paper](https://doi.org/10.5281/zenodo.25687447) tests a shared correction linking the proton and gravitational indices. The two Rydberg rows compare the same model value with two references. All other reference values in this table are from CODATA 2022.
+
+| Quantity and unit | Model value | Reference value | $z$ |
+|---|---:|---:|---:|
+| $G$ [10⁻¹¹ m³ kg⁻¹ s⁻²] | 6.674338186958 | 6.67430(15) | +0.255 |
+| $m_e$ [10⁻³¹ kg] | 9.109383713922 | 9.1093837139(28) | +0.008 |
+| $m_p$ [10⁻²⁷ kg] | 1.672621925959 | 1.67262192595(52) | +0.017 |
+| $R_\infty$ [m⁻¹], CODATA 2022 | 10973731.56815415 | 10973731.568157(12) | -0.238 |
+| $R_\infty$ [m⁻¹], hydrogen spectroscopy | 10973731.56815415 | 10973731.568152(14) | +0.153 |
+
+See the [comparison of gravity models](docs/publications.md#gravity) for details.
 
 ### Quark Masses
 

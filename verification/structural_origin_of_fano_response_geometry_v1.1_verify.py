@@ -1,7 +1,11 @@
-"""Structural Origin of Fano Response Geometry | Version 1.0
+"""Structural Origin of Fano Response Geometry | Version 1.1
 
 Python 3.10+, standard library only. Use --sensitivity for the optional scan.
 Rational indices are exact. The scalar equation uses 85-digit Decimal arithmetic.
+
+Integrated verification: includes all previous Version 1.1 checks and the
+independent review checks for the sharp response-rank threshold (H > 265)
+and the local angular sensitivity of the implicit proton root.
 """
 
 import argparse
@@ -390,7 +394,7 @@ def reconstruct():
 
 def print_report(orbits, values):
     H0, psi_p, mass_ratio, energy_mev = values
-    print("Structural Origin of Fano Response Geometry  |  Version 1.0")
+    print("Structural Origin of Fano Response Geometry  |  Version 1.1")
     print("=" * 85)
     print("\n[1] Binary geometry")
     print("  Orbit size  " + "".join(f"{size:>8}" for size, _ in orbits))
@@ -515,6 +519,171 @@ def sensitivity():
         )
 
 
+def check_extension(group, index):
+    """Sections 11-13. Compute the new quantities separately."""
+    F, D = Fraction, Decimal
+    t, r = 7, 2
+    nminus = t*(r-1)+r*(t-1)
+    nplus = t*t+r*r
+    assert (nminus, nplus, nplus+nminus, nplus-nminus) == (19, 53, 72, 34)
+    # Group-average trace on the operator space.
+    fixed = [sum(apply_matrix(g, p) == p for p in points) for g in group]
+    for moving, count in [(False, nplus), (True, 10)]:
+        chars = [(h if moving else t)+r*(h-1) for h in fixed]
+        assert sum(v*v for v in chars) == len(group)*count
+    pairs = [(i, j) for i in range(65) for j in range(65)
+             if (2**(i+1)-1)**2 == 2*(3*2**j)+1]
+    assert pairs == [(2, 3)]
+    g = F(2**3-1, 3*2**3+1)
+    km = 13**2+g
+    assert km == 8*F(23, 5)**2 == F(4232, 25)
+    def coeff(x):
+        return F(3*x, 2)+F(2, 3)
+    cp = coeff(12**2)
+    ct = coeff(121*120//2-2)
+    assert cp == F(650, 3)
+    d1 = nplus+1+6**2-1
+    d2 = nminus**2+7-1
+    assert ct == F(d1*d2, 3) == F(32663, 3)
+    with localcontext() as ctx:
+        ctx.prec = 85
+        pi = 16*atan_small(D(1)/5)-4*atan_small(D(1)/239)
+        def theta(n):
+            u = 2*pi/n
+            return 2*atan_small(u/(1+(1+u*u).sqrt()))
+        proton, neutron, k = mass_ratios(index)
+        alpha_inv = proton/decimal(F(416,31)*(1-1/index))
+        mu = D('1.5')*alpha_inv*decimal(1+1/km)
+        tau = decimal(ct)*theta(nminus)
+        alt = decimal(cp/(1+(F(3,2)*(km+179))**-2))/theta(nplus)
+        assert abs(theta(nplus)-atan_small(2*pi/53)) < D('1e-80')
+        assert abs(tau*theta(nminus)**-1-decimal(ct)) < D('1e-78')
+        print("\nVersion 1.1 | separate retrospective checks")
+        for name, val, ref, unc, expected in [
+            ('mp/me',proton,'1836.152673426','3.2e-8','1836.152673426633111'),
+            ('mn/me',neutron,'1838.68366200','7.4e-7','1838.683661967779108'),
+            ('1/alpha',alpha_inv,'137.035999177','2.1e-8','137.035999177034716'),
+            ('mmu/me',mu,'206.7682827','4.6e-6','206.768282784724758'),
+            ('mtau/me',tau,'3477.23','0.23','3477.229419365928259'),
+            ('alternate mp/me',alt,'1836.152673426','3.2e-8','1836.152673426807129')]:
+            assert format(val,'.15f') == expected
+            print(f"{name:17} {val:.15f} z={(val-D(ref))/D(unc):+.6f}")
+        print("Alternative - baseline, in reference uncertainty units:",
+              format((alt-proton)/D('3.2e-8'),'.9f'))
+        print("Tau without the -2 argument shift:",
+              format(decimal(coeff(7260))*theta(19),'.9f'))
+        print("Muon without g:",format(D('1.5')*alpha_inv*(1+D(1)/169),'.9f'))
+
+
+# Independent review checks (finite tests supplement the analytic proofs).
+def check_review_additions():
+    print("\nIndependent review verification")
+    with localcontext():
+        from fractions import Fraction as F
+        from itertools import combinations, product
+        from collections import Counter
+        from math import comb
+        from decimal import Decimal as D, getcontext
+        getcontext().prec=85
+
+        def snr(t,k):
+            a=2*(t-1); b=t*(k-2)+1
+            return F((a-b)**2,2*b)
+        hits=[(t,k) for t in range(3,101) for k in range(2,t) if snr(t,k)==1]
+        assert hits==[(7,3)]
+        assert min(abs(1-snr(t,k)) for t in range(3,101) for k in range(2,t) if (t,k)!=(7,3))==F(5,14)
+        def squares(blocks):
+            return sum(comb(len(set(a)&set(b)),2) for a,b in combinations(blocks,2))
+        fano=['012','034','056','135','146','236','245']
+        counter=['123','014','235','346','045','156','026']
+        assert (squares(fano),squares(counter))==(0,2)
+        print("SNR selection, exact gap, square extremizers:",hits,F(5,14),0,2)
+
+        # Fano transvections and binary trace-zero evaluation kernels.
+        pts=tuple(range(1,8)); dot=lambda p,l:(p&l).bit_count()%2
+        flags=[(p,l) for p,l in product(pts,repeat=2) if not dot(p,l)]
+        assert len(flags)==21
+        def mv(cols,v):
+            r=0
+            for j,a in enumerate(cols):
+                if v&(1<<j):r^=a
+            return r
+        def mul(a,b):return tuple(mv(a,x) for x in b)
+        def xor(a,b):return tuple(x^y for x,y in zip(a,b))
+        G=[a for a in product(range(8),repeat=3) if len({mv(a,v) for v in range(8)})==8]
+        I=(1,2,4); inv={g:next(h for h in G if mul(g,h)==I) for g in G}
+        C={a for a in product(range(8),repeat=3) if sum((a[i]>>i)&1 for i in range(3))%2==0}
+        assert len(G)==168 and len(C)==256
+        for p in pts:
+            K={m for m in C if mv(m,p)==0}
+            ranks=Counter((len({mv(m,x) for x in range(8)})).bit_length()-1 for m in K)
+            assert ranks=={0:1,1:9,2:22}
+            assert all(sum(mv(m,q)==0 for m in K)==4 for q in pts if q!=p)
+        unseen=C-{(0,0,0)}; orbits=[]
+        while unseen:
+            m=min(unseen); O={mul(mul(g,m),inv[g]) for g in G}
+            seen={(0,0,0)}
+            for x in O:seen|={xor(y,x) for y in tuple(seen)}
+            assert seen==C
+            unseen-=O;orbits.append(len(O))
+        assert sorted(orbits)==[21,24,28,42,56,84]
+        print("Fano point ranks and conjugacy-orbit spans:",sorted(orbits))
+
+        # Joint period ranks, conditional rank threshold, covariance and averaging.
+        L=66960
+        joint=Counter((int(x%240==0 and x%2160!=0),int(x%7440==0)) for x in range(L))
+        assert joint=={(0,0):66711,(1,0):240,(1,1):8,(0,1):1}
+        assert (L//248-1,L//9-1)==(269,7439)
+        dims=sorted({2*m*(21-m)+49 for m in range(22)},reverse=True)
+        assert dims[:2]==[269,265]
+        # Sharpness: the unbalanced 12+9 split with identity response
+        # has H=265 and negative tensor rank 657, not 661.
+        h_unbalanced=2*12*9+49
+        assert F(h_unbalanced**2,h_unbalanced)==265
+        assert (3*21**2-(12-9)**2)//2==657
+        H=F(1075,4)**2/F(4297,16)
+        assert H==F(1155625,4297)
+        Havg=F(1075,4)**2/(F(220+2*116,3)+48+F(9,16))
+        assert Havg==F(3466875,9563)
+        psi=661+F(12,2074)*(1-1/H)
+        assert psi==F(792138153593,1198383125)
+        print("rank threshold is H>265; joint ranks, H0 and averaged H:",dict(joint),H,Havg)
+
+        # Independent decimal arithmetic and Newton iterations for the selected branch.
+        def atan(x):
+            return sum((-1)**j*x**(2*j+1)/D(2*j+1) for j in range(140))
+        def dec(x):return D(x.numerator)/D(x.denominator)
+        pi=16*atan(D(1)/5)-4*atan(D(1)/239)
+        theta=lambda N,eta=D(1):atan(2*pi/(D(N)*eta))
+        k=dec(1+1/psi-F(1,7439)); B=dec(F(416,31)*(1-1/psi)); Cp=dec(F(650,3)); Ct=dec(F(32663,3))
+        def f(x):return (3*k-2)/4+3/(4*x)-2*B/x**2-x/(4*(1+k*x))
+        def df(x):return -3/(4*x*x)+4*B/x**3-1/(4*(1+k*x)**2)
+        def root(eta):
+            U=Cp/theta(53,eta); x=U
+            for i in range(15): x-=(x/U+f(x)**2-1)/(1/U+2*f(x)*df(x))
+            assert U/2<x<U and abs(x/U+f(x)**2-1)<D('1e-78')
+            return x,U
+        mp,U=root(D(1)); mn=k*mp; alpha=mp/B
+        mu=D(3)/2*alpha*(1+dec(F(25,4232)))
+        tau=Ct*theta(19)
+        for name,val,expected in [('mp/me',mp,'1836.152673426633111'),('mn/me',mn,'1838.683661967779108'),('alpha inverse',alpha,'137.035999177034716'),('mu/me',mu,'206.768282784724758'),('tau/me',tau,'3477.229419365928259')]:
+            assert abs(val-D(expected))<D('1e-14')
+            print(name, f'{val:.18f}')
+        def ell(N):
+            u=2*pi/D(N)
+            return u/((1+u*u)*atan(u))
+        L53,L19=ell(53),ell(19)
+        Lp=L53/(1+2*U*f(mp)*df(mp))
+        assert 0<1+2*U*f(mp)*df(mp)<1 and Lp>L53>L19
+        eps=D('1e-20')
+        mplus,_=root(1+eps);mminus,_=root(1-eps)
+        fd=((mplus*theta(19,1+eps)).ln()-(mminus*theta(19,1-eps)).ln())/((1+eps).ln()-(1-eps).ln())
+        assert abs(fd-(Lp-L19))<D('1e-37')
+        print("L53, L19, implicit proton sensitivity, product sensitivity:")
+        print(*(f'{x:.15f}' for x in [L53,L19,Lp,Lp-L19]))
+        print("all independent checks passed")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O to enable verification.")
@@ -531,8 +700,10 @@ def main():
     values = reconstruct()
     print_report(orbits, values)
     compare_ratios(values[1])
+    check_extension(group, values[1])
     if args.sensitivity:
         sensitivity()
+    check_review_additions()
     print("\nAll checks passed.")
     print("=" * 85)
 
