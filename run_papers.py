@@ -6,6 +6,8 @@ Examples:
     python run_papers.py 1
     python run_papers.py 1 3 7
     python run_papers.py 1-4
+    python run_papers.py 8
+    python run_papers.py snr
     python run_papers.py --all
 """
 
@@ -40,6 +42,7 @@ PAPERS: tuple[Paper, ...] = (
         "Cosmological and Local Kinematic Scales",
         "code.paper7_cosmological_kinematics",
     ),
+    Paper(8, "Fano Response Geometry (SNR v1.1)", "code.paper_snr_fano_response"),
 )
 
 PAPER_BY_NUMBER = {paper.number: paper for paper in PAPERS}
@@ -53,11 +56,11 @@ def show_menu() -> None:
     print("a. Run all papers")
     print("q. Quit")
     print()
-    print("Examples: 1, 1 3 7, 1-4, a")
+    print("Examples: 1, 1 3 7, 1-4, 8, snr, a")
 
 
 def parse_selection(tokens: list[str]) -> list[int]:
-    """Parse paper numbers, comma-separated values, and ranges."""
+    """Parse paper numbers, the SNR alias, comma-separated values, and ranges."""
     normalized: list[str] = []
     for token in tokens:
         normalized.extend(part.strip() for part in token.split(","))
@@ -71,6 +74,10 @@ def parse_selection(tokens: list[str]) -> list[int]:
         lower = token.lower()
         if lower in {"a", "all", "--all"}:
             return [paper.number for paper in PAPERS]
+
+        if lower == "snr":
+            selected.add(8)
+            continue
 
         if "-" in token:
             parts = token.split("-", maxsplit=1)
@@ -164,7 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "papers",
         nargs="*",
-        help="Paper numbers or ranges, for example: 1 3 5-7",
+        help="Paper numbers, ranges, or snr, for example: 1 3 5-7 snr",
     )
     parser.add_argument(
         "-a",

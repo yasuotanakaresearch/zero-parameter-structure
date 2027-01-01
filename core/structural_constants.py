@@ -91,6 +91,11 @@ def S(n: int) -> Fraction:
     return Fraction(q * Y(n), X(n))
 
 
+def I(x: int | Fraction, y: int | Fraction) -> Fraction:
+    """Part IV (v1.3) coefficient: I(x,y) = (q_sharp/q)*x + (q/q_sharp)*y."""
+    return Fraction(q_sharp, q) * x + Fraction(q, q_sharp) * y
+
+
 P1 = P(1)
 P2 = P(q)
 P3 = P(q**2)
@@ -219,6 +224,9 @@ _LEGACY_S = Fraction(1) + Fraction(P_MAX, 24)
 
 assert StructuralConstants.R == _LEGACY_R
 assert StructuralConstants.S == _LEGACY_S
+
+# Version 1.3 Part IV: reciprocal-weight coefficient consistency.
+assert I(1, 1) == StructuralConstants.R
 
 
 # Default instance used by other modules.

@@ -5,6 +5,7 @@ This script shows that the minimal causal-inheritance construction generates
 R and S, after which cosmological density ratios, electron-sector quantities,
 gravity, quark masses, neutrino masses, and Higgs/electroweak/strong-coupling
 scale relations are computed from the same fixed structural definitions.
+SNR v1.1 is evaluated separately using its Fano response prescriptions.
 
 The file is organized into independent sections so that each section can later
 be transferred to a separate Jupyter Notebook cell with minimal modification.
@@ -19,9 +20,12 @@ For full theory-vs-observation comparisons, run:
     python -m code.paper4_quark_mass
     python -m code.paper5_neutrino
     python -m code.paper6_higgs_electroweak
+    python -m code.paper7_cosmological_kinematics
+    python -m code.paper_snr_fano_response
 """
 
 from fractions import Fraction
+from decimal import Decimal, localcontext
 import math
 
 
@@ -56,6 +60,10 @@ def P(n: int) -> int:
     numerator = X(n) * Y(n)
     assert numerator % q_sharp == 0
     return numerator // q_sharp
+
+def I(x: int | Fraction, y: int | Fraction) -> Fraction:
+    """Part IV (v1.3) coefficient function."""
+    return Fraction(q_sharp, q) * x + Fraction(q, q_sharp) * y
 
 # Distinguished product-map values.
 P1 = P(1)       # 6
@@ -416,6 +424,83 @@ v_LS_st   = Fraction(1, 8) * a_st * B_alpha**-1 * H_st_si**-1
 
 
 # =========================================================
+# Fano response geometry — SNR v1.1 (independent of Paper 2)
+# =========================================================
+
+# Selected flag covariance and complementary-rank ratios.
+snr_f = Y(q)*q_sharp
+snr_r, snr_s = q_sharp**2, Y(q**2)  # Fano kernel: 9 rank-one, 31 nonzero.
+snr_L = (snr_r-1)*(snr_s-1)*snr_r*snr_s
+snr_KD = Fraction(snr_L, (snr_r-1)*snr_s)-1
+snr_KE = Fraction(snr_L, snr_r)-1
+
+snr_rank_plus, snr_rank_minus = (snr_f+1)//2, (snr_f-1)//2
+snr_odd_dim = 2*snr_rank_plus*snr_rank_minus
+snr_response_dim = snr_odd_dim+Y(q)**2
+snr_weight = Fraction(snr_f, P(q))
+snr_H0 = (snr_response_dim-1+snr_weight)**2/(snr_response_dim-1+snr_weight**2)
+
+# Exact independent reconstruction of the mass indices.
+snr_psi_p0 = (q_sharp*snr_f**2-1)//2
+snr_d, snr_c = Y(q)-1, snr_f-1-2*(Y(q)-1)
+snr_psi_e0 = 4*snr_d*((2*snr_d+1)*(snr_f-1)-Fraction(snr_d,snr_c))
+snr_psi_me = q*P1*P2*P3+Fraction(P2,2)*snr_psi_p0-P2
+snr_psi_me_star = (snr_psi_me-snr_psi_e0/q_sharp)/X(q)
+snr_den = snr_psi_me-X(q)*snr_psi_me_star
+snr_psi_p = snr_psi_p0 + X(q)*(1-1/snr_H0)/snr_den
+snr_kappa = 1+1/snr_psi_p-1/snr_KE
+snr_Bc = A_d*(1-1/snr_psi_p)
+snr_energy = Fraction(c,1000)**2/(snr_psi_me*(1+snr_psi_me_star**-2))/10**6
+
+# Vacancy-model dimensions and the Part IV coefficient map.
+snr_t, snr_u = Y(q), q
+snr_N_plus = snr_t**2+snr_u**2
+snr_N_minus = snr_t*(snr_u-1)+snr_u*(snr_t-1)
+snr_Cp = I(X(q)**2, 1)
+snr_Ctau = I(math.comb(X(q,-1)**2, 2)-q, 1)
+snr_g = Fraction(Y(q), X(q_sharp,1))
+snr_Kmu = X(q,1)**2+snr_g
+
+def snr_decimal(value: Fraction) -> Decimal:
+    return Decimal(value.numerator)/Decimal(value.denominator)
+
+def snr_atan(x: Decimal) -> Decimal:
+    """Small-argument arctangent series used in the SNR paper."""
+    return sum((-1)**j*x**(2*j+1)/(2*j+1) for j in range(110))
+
+# The angular law and scalar root are model prescriptions. Local
+# Decimal precision keeps the existing seven sectors unchanged.
+with localcontext() as snr_ctx:
+    snr_ctx.prec = 85
+    snr_pi = 16*snr_atan(Decimal(1)/5)-4*snr_atan(Decimal(1)/239)
+    snr_theta53 = snr_atan(2*snr_pi/snr_N_plus)
+    snr_theta19 = snr_atan(2*snr_pi/snr_N_minus)
+    snr_U = snr_decimal(snr_Cp)/snr_theta53
+    snr_B, snr_k = snr_decimal(snr_Bc), snr_decimal(snr_kappa)
+
+    def snr_residual(x):
+        f = (3*snr_k-2)/4+3/(4*x)-2*snr_B/x**2-x/(4*(1+snr_k*x))
+        return x/snr_U+f**2-1
+
+    snr_lo, snr_hi = snr_U/2, snr_U
+    assert snr_residual(snr_lo) < 0 < snr_residual(snr_hi)
+    for _ in range(265):
+        snr_mid = (snr_lo+snr_hi)/2
+        if snr_residual(snr_mid) < 0:
+            snr_lo = snr_mid
+        else:
+            snr_hi = snr_mid
+    snr_mp_me = (snr_lo+snr_hi)/2
+    snr_mn_me = snr_k*snr_mp_me
+    snr_alpha_inv = snr_mp_me/snr_B
+    snr_mmu_me = Decimal(3)/2*snr_alpha_inv*snr_decimal(1+1/snr_Kmu)
+    snr_mtau_me = snr_decimal(snr_Ctau)*snr_theta19
+    snr_mtau_mmu = snr_mtau_me/snr_mmu_me
+    snr_me_mev = snr_decimal(snr_energy)
+    assert abs(snr_residual(snr_mp_me)) < Decimal("1e-78")
+
+
+# =========================================================
 # Output
 # =========================================================
 
@@ -567,6 +652,32 @@ def main() -> None:
         ("c_closure", c_closure / 1000, "km/s", ".3f"),
         ("v_LS_st", v_LS_st / 1000, "km/s", ".3f"),
     ])
+    print()
+
+    print("Fano response geometry (SNR v1.1)")
+    print("---------------------------------")
+    print(f"Flags               = {snr_f}")
+    print(f"K(D), K(E)          = {snr_KD}, {snr_KE}")
+    print(f"N_+, N_-            = {snr_N_plus}, {snr_N_minus}")
+    print(f"H0                  = {snr_H0}")
+    print(f"Psi_p (SNR)         = {snr_psi_p}")
+    print(f"C_p                 = {snr_Cp}")
+    print(f"C_tau               = {snr_Ctau}")
+    print(f"K_mu                = {snr_Kmu}")
+    # Do not convert the high-precision Decimal values to float.
+    for label, value, unit in [
+        ("theta53", snr_theta53, "rad"),
+        ("theta19", snr_theta19, "rad"),
+        ("alpha^-1", snr_alpha_inv, ""),
+        ("m_p / m_e", snr_mp_me, ""),
+        ("m_n / m_e", snr_mn_me, ""),
+        ("m_mu / m_e", snr_mmu_me, ""),
+        ("m_tau / m_e", snr_mtau_me, ""),
+        ("m_n / m_p", snr_k, ""),
+        ("m_tau / m_mu", snr_mtau_mmu, ""),
+        ("m_e c^2", snr_me_mev, "MeV"),
+    ]:
+        print(f"{label:<18} = {value:>20.15f} {unit:<8}")
     print()
 
     print("Note")
