@@ -16,72 +16,15 @@ The [cosmology model](docs/05-cosmology.md) gives exactly one. How closely do ot
 
 ## What does “zero parameter” mean?
 
-This project explores whether common mathematical rules can describe cosmic densities, particle mass ratios and gravity. Once the rules are specified, the scripts evaluate them without adjusting parameters to improve agreement with measurements. The rules are hypotheses. Some comparisons are retrospective, and a close numerical match alone cannot identify a physical mechanism.
+This project tests structural hypotheses for cosmic densities, particle masses and gravity. The scripts evaluate fixed formulas without continuous retuning. Some comparisons are retrospective; numerical agreement alone does not establish a physical mechanism.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yasuotanakaresearch/zero-parameter-structure/blob/main/example.ipynb)
-
-## Run a calculation
-
-From the repository root, run the cosmology example or open the interactive menu.
-
-```bash
-python -m code.paper1_cosmology
-python run_papers.py
-```
-
-Run all seven numbered papers with `python run_papers.py --all`. The [reproduction guide](docs/17-reproduction.md) covers individual scripts, the notebook and the verification scripts.
-
-## Mathematical models
-
-| Study | Main question | Publication |
-|---|---|---|
-| [Minimal axioms](docs/03-definitions.md) | How does the update rule generate the two structural ratios? | [Zenodo](https://doi.org/10.5281/zenodo.18371034) |
-| The Vacancy Axiom | How can the contributions from individual parents change while the total inherited by each child stays fixed? | [Zenodo](https://doi.org/10.5281/zenodo.25832069) |
-| [Fano response geometry](docs/publications.md#mathematical-model) | How does signal-to-noise selection lead to the Fano plane, and how does the model use it to calculate nucleon mass ratios? | [Zenodo](https://doi.org/10.5281/zenodo.25659462) |
-
-The [Fano model (SNR v1.1)](#fano-response-geometry-snr-v11) connects conservative transfers to a model of charged-lepton mass ratios. The [gravity extension](docs/publications.md#gravity) uses the same proton index to calculate the fine-structure constant and tests a shared correction for the electron and proton masses.
-
-## Physical applications
-
-The IDs match the launcher. Follow a topic for the equations or a module name for the implementation.
-
-| ID | Equations and notes | Python module | Paper |
-|---|---|---|---|
-| 1 | [Cosmological density ratios](docs/05-cosmology.md) | [`paper1_cosmology`](code/paper1_cosmology.py) | [Zenodo](https://doi.org/10.5281/zenodo.19028107) |
-| 2 | [Electromagnetic coupling and charged particles](docs/06-electromagnetism.md) | [`paper2_electron`](code/paper2_electron.py) | [Zenodo](https://doi.org/10.5281/zenodo.19426366) |
-| 3 | [Gravity](docs/publications.md#gravity) | [`paper3_gravity`](code/paper3_gravity.py) (baseline) | [Zenodo](https://doi.org/10.5281/zenodo.19427361) |
-| 4 | [Quark masses](docs/08-quarks.md) | [`paper4_quark_mass`](code/paper4_quark_mass.py) | [Zenodo](https://doi.org/10.5281/zenodo.20569711) |
-| 5 | [Neutrino masses](docs/09-neutrinos.md) | [`paper5_neutrino`](code/paper5_neutrino.py) | [Zenodo](https://doi.org/10.5281/zenodo.20627554) |
-| 6 | [Higgs, electroweak and strong coupling](docs/10-higgs.md) | [`paper6_higgs_electroweak`](code/paper6_higgs_electroweak.py) | [Zenodo](https://doi.org/10.5281/zenodo.21429612) |
-| 7 | [Cosmological and local kinematics](docs/11-kinematics.md) | [`paper7_cosmological_kinematics`](code/paper7_cosmological_kinematics.py) | [Zenodo](https://doi.org/10.5281/zenodo.21455596) |
-
-## Verification
-
-Run these checks from the repository root. Each script runs independently of the numbered paper launcher.
-
-| Study | Version | Verification script |
-|---|---|---|
-| Minimal axioms | v1.3 | [`finite_geometric_verification_v1.3.py`](verification/finite_geometric_verification_v1.3.py) |
-| The Vacancy Axiom | v1.0 | [`vacancy_axiom_v1.0_verify.py`](verification/vacancy_axiom_v1.0_verify.py) |
-| Fano response geometry (SNR) | v1.1 | [`structural_origin_of_fano_response_geometry_v1.1_verify.py`](verification/structural_origin_of_fano_response_geometry_v1.1_verify.py) |
-| Gravity | v1.1 | [`structural_origin_of_gravity_v1.1_verify.py`](verification/structural_origin_of_gravity_v1.1_verify.py) |
-
-```bash
-python verification/finite_geometric_verification_v1.3.py
-python verification/vacancy_axiom_v1.0_verify.py
-python verification/structural_origin_of_fano_response_geometry_v1.1_verify.py
-python verification/structural_origin_of_gravity_v1.1_verify.py
-```
-
-For the [SNR v1.1 results](#fano-response-geometry-snr-v11), Appendix E of the [Fano paper](https://doi.org/10.5281/zenodo.25659462) also includes a compact Python program. Both the compact program and the SNR verification script use Python 3.10 or later and the standard library. Add `--sensitivity` to the SNR verification command to run the optional sensitivity scan.
-
-See the [verification instructions](docs/17-reproduction.md#verification) for dependencies and expected output.
+[Comparison tables](#theory-vs-observation-summary) · [Run a calculation](#run-a-calculation) · [Verification](#verification) · [Documentation](#documentation)
 
 ## Theory vs Observation Summary
 
-[SNR v1.1](#fano-response-geometry-snr-v11) · [Gravity v1.1](#gravity-v11) · [Cosmology](#cosmology)
+[SNR v1.1](#fano-response-geometry-snr-v11) · [Gravity v1.1](#gravity-v11) · [Quark masses v1.0](#quark-masses) · [Weak bosons v1.0](#higgs-and-electroweak-scales-w-v10) · [Cosmology](#cosmology)
 
-In the two v1.1 tables, $z$ is the model value minus the reference value, divided by the quoted standard uncertainty. Parentheses give the uncertainty in the last digits. The papers calculate residuals before rounding the displayed values. These retrospective comparisons share inputs and do not provide independent tests of the model.
+In the versioned comparison tables, $z$ is the model value minus the reference value, divided by the quoted reference width (standard uncertainty unless otherwise noted). Parentheses give the uncertainty in the last digits. The papers calculate residuals before rounding the displayed values. These retrospective comparisons share inputs and do not provide independent tests of the model.
 
 ### Cosmology
 
@@ -157,18 +100,22 @@ The [extended gravity paper](https://doi.org/10.5281/zenodo.25687447) tests a sh
 | $R_\infty$ [m⁻¹], CODATA 2022 | 10973731.56815415 | 10973731.568157(12) | -0.238 |
 | $R_\infty$ [m⁻¹], hydrogen spectroscopy | 10973731.56815415 | 10973731.568152(14) | +0.153 |
 
-See the [comparison of gravity models](docs/publications.md#gravity) for details.
+See the [comparison of gravity models](docs/07-gravity.md#gravity-v11) for details.
 
 ### Quark Masses
 
-| Quark | Theory | Observation | σ |
-|---|---:|---:|---:|
-| $m_u$ | 2.145131 MeV | 2.160000 MeV | -0.212414 |
-| $m_d$ | 4.647784 MeV | 4.700000 MeV | -0.745945 |
-| $m_c$ | 1273.622696 MeV | 1273.000000 MeV | +0.135369 |
-| $m_s$ | 93.555391 MeV | 93.500000 MeV | +0.069239 |
-| $m_t$ | 173.012622 GeV | 172.560000 GeV | +1.460070 |
-| $m_b$ | 4.184843 GeV | 4.183000 GeV | +0.263329 |
+The [quark mass hierarchy v1.0 paper](https://doi.org/10.5281/zenodo.25838409) applies a conservative transfer between up and top responses.
+
+| Quantity | Baseline | Model v1.0 | PDG 2025 reference | $z$ |
+|---|---:|---:|---:|---:|
+| $m_u$ [MeV] | 2.145131 | 2.198759 | 2.16 ± 0.07 | +0.554 |
+| $m_d$ [MeV] | 4.647784 | 4.647784 | 4.70 ± 0.07 | -0.746 |
+| $m_c$ [MeV] | 1273.622696 | 1273.622696 | 1273 ± 4.6 | +0.135 |
+| $m_s$ [MeV] | 93.555391 | 93.555391 | 93.5 ± 0.8 | +0.069 |
+| $m_t$ [GeV] | 173.012622 | 172.565175 | 172.56 ± 0.31 | +0.017 |
+| $m_b$ [GeV] | 4.184843 | 4.184843 | 4.183 ± 0.007 | +0.263 |
+
+The six-mass RMS decreases from 0.6863 to 0.3991. The five lighter-quark reference widths are 90% CL half-widths, so these residuals are not all Gaussian standard deviations. [Equations and CKM comparisons](docs/08-quarks.md) · [Verification](verification/structural_origin_of_quark_mass_v1.0_verify.py).
 
 ### Neutrino Masses
 
@@ -185,17 +132,19 @@ See the [comparison of gravity models](docs/publications.md#gravity) for details
 | $\Delta m_{32}^2$ [eV²] | 2.477963e-3 | 2.451000e-3 | +1.037042 |
 
 
-### Higgs, Electroweak, and Strong-Coupling Scales
+### Higgs and Electroweak Scales (w v1.0)
 
-| Quantity | Structural value | Reference value | Relative difference | σ |
+[Equations, three inverse-coupling inputs, and structural tests](docs/10-higgs.md) · [Verification](verification/structural_relations_for_weak_boson_masses_v1.0_verify.py)
+
+| Quantity | Structural value | Reference value | Relative difference | $z$ |
 |---|---:|---:|---:|---:|
-| $m_H$ [GeV] | 125.111576 | 125.200000 | -0.070626 % | -0.803857 |
-| $v$ [GeV] | 246.221008 | 246.219700 | +0.000531 % | — |
-| $y_e$ | 2.9350121385e-6 | 2.935028e-6 | -0.000540 % | — |
-| $\sin^2\theta_W$ | 0.223215151 | 0.223202700 | +0.005578 % | — |
-| $m_W$ [GeV] | 80.368483 | 80.369200 | -0.000892 % | — |
-| $m_Z$ [GeV] | 91.187519 | 91.187600 | -0.000089 % | — |
-| $\alpha_s(m_Z)$ | 0.118646014 | 0.118000000 | +0.547469 % | +0.717793 |
+| $m_H$ [GeV] | 125.1120868 | 125.13 ± 0.11 | -0.014316 % | -0.163 |
+| $v/m_e$ | 481839.8252 | 481839.8364 ± 0.1239 | -0.00000233 % | -0.091 |
+| $m_W$ [GeV] | 80.3625242663 | 80.3625 ± 0.0077 | +0.00003020 % | +0.00315 |
+| $\sin^2\theta_W$ (on shell) | 0.223336814102 | 0.22320455 ± 0.00026441 | +0.059257 % | +0.500 |
+| $m_Z$ [GeV] | 91.1878990860 | 91.1879 ± 0.0020 | -0.00000100 % | -0.00046 |
+
+Additional model outputs: $v=246.2196451$ GeV and $y_e=2.935028382\times10^{-6}$. References: PDG 2026 and CODATA 2022; see the detail page for the angle reference and shared-input limitations.
 
 ### Cosmological and Local Kinematic Scales
 
@@ -210,6 +159,71 @@ See the [comparison of gravity models](docs/publications.md#gravity) for details
 [^2]: SH0ES Cepheid–SN Ia distance-ladder measurement.
 [^3]: Radial-acceleration-relation characteristic scale. The source separately quotes random and systematic uncertainties.
 [^4]: Local Sheet velocity relative to the CMB frame.
+
+## Run a calculation
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yasuotanakaresearch/zero-parameter-structure/blob/main/example.ipynb)
+
+From the repository root:
+
+```bash
+python -m code.paper1_cosmology
+python run_papers.py
+```
+
+Run all seven numbered papers with `python run_papers.py --all`. The [reproduction guide](docs/17-reproduction.md) covers individual scripts, the notebook and the verification scripts.
+
+## Mathematical models
+
+| Study | Main question | Publication |
+|---|---|---|
+| [Minimal axioms](docs/03-definitions.md) | How does the update rule generate the two structural ratios? | [Zenodo](https://doi.org/10.5281/zenodo.18371034) |
+| The Vacancy Axiom | How can the contributions from individual parents change while the total inherited by each child stays fixed? | [Zenodo](https://doi.org/10.5281/zenodo.25832069) |
+| [Fano response geometry](docs/publications.md#mathematical-model) | How does signal-to-noise selection lead to the Fano plane, and how does the model use it to calculate nucleon mass ratios? | [Zenodo](https://doi.org/10.5281/zenodo.25659462) |
+
+The [Fano model (SNR v1.1)](#fano-response-geometry-snr-v11) connects conservative transfers to a model of charged-lepton mass ratios. The [gravity extension](docs/07-gravity.md#gravity-v11) uses the same proton index to calculate the fine-structure constant and tests a shared correction for the electron and proton masses.
+
+## Physical applications
+
+The IDs match the launcher. Follow a topic for the equations or a module name for the implementation.
+
+| ID | Equations and notes | Python module | Paper |
+|---|---|---|---|
+| 1 | [Cosmological density ratios](docs/05-cosmology.md) | [`paper1_cosmology`](code/paper1_cosmology.py) | [Zenodo](https://doi.org/10.5281/zenodo.19028107) |
+| 2 | [Electromagnetic coupling and charged particles](docs/06-electromagnetism.md) | [`paper2_electron`](code/paper2_electron.py) | [Zenodo](https://doi.org/10.5281/zenodo.19426366) |
+| 3 | [Gravity](docs/07-gravity.md#gravity-v11) | [`paper3_gravity`](code/paper3_gravity.py) (baseline) | [Zenodo](https://doi.org/10.5281/zenodo.19427361) |
+| 4 | [Quark masses (v1.0)](docs/08-quarks.md) | [`paper4_quark_mass`](code/paper4_quark_mass.py) (baseline) | [Zenodo v1.0](https://doi.org/10.5281/zenodo.25838409) |
+| 5 | [Neutrino masses](docs/09-neutrinos.md) | [`paper5_neutrino`](code/paper5_neutrino.py) | [Zenodo](https://doi.org/10.5281/zenodo.20627554) |
+| 6 | [Higgs and electroweak (w v1.0)](docs/10-higgs.md) | [`paper6_higgs_electroweak`](code/paper6_higgs_electroweak.py) (baseline) | [Zenodo (baseline)](https://doi.org/10.5281/zenodo.21429612) |
+| 7 | [Cosmological and local kinematics](docs/11-kinematics.md) | [`paper7_cosmological_kinematics`](code/paper7_cosmological_kinematics.py) | [Zenodo](https://doi.org/10.5281/zenodo.21455596) |
+
+## Verification
+
+Run these checks from the repository root. Each script runs independently of the numbered paper launcher.
+
+| Study | Version | Verification script |
+|---|---|---|
+| Minimal axioms | v1.3 | [`finite_geometric_verification_v1.3.py`](verification/finite_geometric_verification_v1.3.py) |
+| Fano response geometry (SNR) | v1.1 | [`structural_origin_of_fano_response_geometry_v1.1_verify.py`](verification/structural_origin_of_fano_response_geometry_v1.1_verify.py) |
+| Gravity | v1.1 | [`structural_origin_of_gravity_v1.1_verify.py`](verification/structural_origin_of_gravity_v1.1_verify.py) |
+| Quark masses | v1.0 | [`structural_origin_of_quark_mass_v1.0_verify.py`](verification/structural_origin_of_quark_mass_v1.0_verify.py) |
+| Weak-boson masses (w) | v1.0 | [`structural_relations_for_weak_boson_masses_v1.0_verify.py`](verification/structural_relations_for_weak_boson_masses_v1.0_verify.py) |
+| The Vacancy Axiom | v1.0 | [`vacancy_axiom_v1.0_verify.py`](verification/vacancy_axiom_v1.0_verify.py) |
+
+```bash
+python verification/finite_geometric_verification_v1.3.py
+python verification/structural_origin_of_fano_response_geometry_v1.1_verify.py
+python verification/structural_origin_of_gravity_v1.1_verify.py
+python verification/structural_origin_of_quark_mass_v1.0_verify.py
+python verification/structural_relations_for_weak_boson_masses_v1.0_verify.py
+python verification/vacancy_axiom_v1.0_verify.py
+```
+
+For the [SNR v1.1 results](#fano-response-geometry-snr-v11), Appendix E of the [Fano paper](https://doi.org/10.5281/zenodo.25659462) also includes a compact Python program. Both the compact program and the SNR verification script use Python 3.10 or later and the standard library. Add `--sensitivity` to the SNR verification command to run the optional sensitivity scan.
+
+The quark v1.0 verifier uses NumPy and mpmath for the numerical CKM checks; `--mass-only` uses only the standard library. Its optional independent `--review` mode additionally uses SciPy. For the weak-boson verifier and its options, see [electroweak reproduction](docs/10-higgs.md#8-reproduction).
+
+See the [verification instructions](docs/17-reproduction.md#verification) for the existing reproduction workflow and the individual scripts for their options.
 
 ## Documentation
 
