@@ -78,7 +78,7 @@ def print_comparison(label: str, theory: Decimal, obs: ObservedValue) -> None:
     print(f"  rel diff    = {relative_diff_percent(theory, obs.value):+.12f} %")
     sigma = sigma_diff(theory, obs)
     if sigma is not None:
-        print(f"  sigma       = {sigma:+.6f}")
+        print(f"  z           = {sigma:+.6f}")
     print()
 
 
@@ -94,7 +94,7 @@ def main() -> None:
     constants = StructuralConstants()
     result = compute_quark_masses(constants)
 
-    print("Structural Quark Mass Relations: Theory vs Observation")
+    print("Structural Quark Mass Relations v1.0: Theory vs Observation")
     print("=====================================================")
     print(f"R = {format_fraction(constants.R):>5} = {fraction_to_decimal(constants.R):.12f}")
     print(f"S = {format_fraction(constants.S):>5} = {fraction_to_decimal(constants.S):.12f}")
@@ -115,12 +115,13 @@ def main() -> None:
 
     print("Structural table")
     print("----------------")
-    print("q   Kq     u   n   theory")
-    print("--  -----  --  --  ----------------")
+    print("q   Eq     Kq       u   n   theory")
+    print("--  -----  -------  --  --  ----------------")
     for row in result.rows:
         print(
             f"{row.symbol:<2}  "
-            f"{format_fraction(row.k_value):>5} "
+            f"{format_fraction(row.e_value):>5}  "
+            f"{format_fraction(row.k_value):>7} "
             f"{row.u_selector:>2}  "
             f"{row.n_power:>2}   "
             f"{display_mass(row)}"
@@ -129,6 +130,9 @@ def main() -> None:
 
     print("Comparison with observation")
     print("---------------------------")
+    print("PDG 2025: light-quark widths are 90% CL half-widths.")
+    print("The z values are signed residuals divided by the quoted widths.")
+    print()
     for row in result.rows:
         obs = OBSERVED_QUARKS[row.symbol]
         print_comparison(row.symbol, row.mass_display, obs)

@@ -306,13 +306,17 @@ M_E    = M_Pl * alpha**12 * mp_me    * g_corr
 # Quark masses
 # =========================================================
 
+h_q = Fraction(1, 40)  # Quark v1.0: response transfer t -> u (0 for baseline).
+E_q = {"u": 1 + h_q, "d": Fraction(1), "c": Fraction(1),
+       "s": Fraction(1), "t": 1 - h_q, "b": Fraction(1)}
+
 K_q = {
-    "u": Fraction(    1 / (2 * R)),
-    "d": Fraction(    1 /  2),
-    "c": Fraction(1 + 1 /  2),
-    "s": Fraction(1 - 1 /  4),
-    "t": Fraction(2 + 1 / (2 * R)),
-    "b": Fraction(2 + 1 /  2),
+    "u":     E_q["u"] / (2 * R),
+    "d":     E_q["d"] /  2,
+    "c": 1 + E_q["c"] /  2,
+    "s": 1 - E_q["s"] /  4,
+    "t": 2 + E_q["t"] / (2 * R),
+    "b": 2 + E_q["b"] /  2,
 }
 
 m_u = me_mev * K_q["u"] * B_q
@@ -491,8 +495,9 @@ def main() -> None:
     ])
     print()
 
-    print("Quark masses")
-    print("------------")
+    print("Quark masses v1.0")
+    print("-----------------")
+    print("E_q = " + ", ".join(f"{q}: {e}" for q, e in E_q.items()))
     print_rows([
         ("m_u", m_u, "MeV", ".12f"),
         ("m_d", m_d, "MeV", ".12f"),

@@ -18,6 +18,7 @@ from core.structural_electron import compute_psi_values, compute_electron_mass_p
 getcontext().prec = 56
 
 PI = Decimal("3.14159265358979323846264338327950288419716939937510")
+H_Q = Fraction(1, 40)  # Quark v1.0: response transfer t -> u.
 
 
 # =========================================================
@@ -73,6 +74,7 @@ class QuarkRow:
     u_selector: int
     n_power: int
     unit: str = "MeV"
+    e_value: Fraction = Fraction(1, 1)
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,7 @@ class QuarkMassResult:
     mass_mev: Decimal
     mass_display: Decimal
     unit: str
+    e_value: Fraction = Fraction(1, 1)
 
 
 @dataclass(frozen=True)
@@ -161,39 +164,53 @@ def quark_mass_mev(
     return quark_mass_ratio(constants, row) * me_c2_mev
 
 
-def quark_rows(psi: PsiQuark) -> tuple[QuarkRow, ...]:
+def quark_rows(
+    psi: PsiQuark,
+    h_q: Fraction = H_Q,
+) -> tuple[QuarkRow, ...]:
     """
     Construct the quark-sector structural table in the order
     (u, d, c, s, t, b).
 
+    Version 1.0 response factors:
+        Eu = 1 + h_q, Et = 1 - h_q, Ed = Ec = Es = Eb = 1
+        h_q = 1/40 (h_q = 0 recovers the baseline).
+
     Kq values:
-        Ku = 1/Ψu
-        Kd = 1/Ψd
-        Kc = 1 + 1/Ψd
-        Ks = 1 - 1/(2Ψd)
-        Kt = 2 + 1/Ψu
-        Kb = 2 + 1/Ψd
+        Ku = Eu/Ψu
+        Kd = Ed/Ψd
+        Kc = 1 + Ec/Ψd
+        Ks = 1 - Es/(2Ψd)
+        Kt = 2 + Et/Ψu
+        Kb = 2 + Eb/Ψd
     """
     psi_u = psi.psi_u
     psi_d = psi.psi_d
 
+    E_q = {
+        "u": 1 + h_q, "d": Fraction(1),
+        "c": Fraction(1), "s": Fraction(1),
+        "t": 1 - h_q, "b": Fraction(1),
+    }
+
     return (
-        QuarkRow("u", Fraction(1, 1) / psi_u, 0, 0, "MeV"),
-        QuarkRow("d", Fraction(1, 1) / psi_d, 0, 0, "MeV"),
-        QuarkRow("c", Fraction(1, 1) + Fraction(1, 1) / psi_d, 1, 1, "MeV"),
-        QuarkRow("s", Fraction(1, 1) - Fraction(1, 1) / (2 * psi_d), 0, 1, "MeV"),
-        QuarkRow("t", Fraction(2, 1) + Fraction(1, 1) / psi_u, 1, 2, "MeV"),
-        QuarkRow("b", Fraction(2, 1) + Fraction(1, 1) / psi_d, 0, 2, "MeV"),
+        QuarkRow("u", E_q["u"] / psi_u, 0, 0, "MeV", E_q["u"]),
+        QuarkRow("d", E_q["d"] / psi_d, 0, 0, "MeV", E_q["d"]),
+        QuarkRow("c", 1 + E_q["c"] / psi_d, 1, 1, "MeV", E_q["c"]),
+        QuarkRow("s", 1 - E_q["s"] / (2 * psi_d), 0, 1, "MeV", E_q["s"]),
+        QuarkRow("t", 2 + E_q["t"] / psi_u, 1, 2, "MeV", E_q["t"]),
+        QuarkRow("b", 2 + E_q["b"] / psi_d, 0, 2, "MeV", E_q["b"]),
     )
 
 
 def compute_quark_masses(
     constants: StructuralConstants,
+    h_q: Fraction = H_Q,
 ) -> QuarkMassResults:
     psi = compute_psi_quark(constants)
     rows: list[QuarkMassResult] = []
 
-    for row in quark_rows(psi):
+    for row in quark_rows(psi, h_q):
         mass_mev = quark_mass_mev(constants, row)
         mass_display = mass_mev / Decimal(1000) if row.unit == "GeV" else mass_mev
 
@@ -206,6 +223,7 @@ def compute_quark_masses(
                 mass_mev=mass_mev,
                 mass_display=mass_display,
                 unit=row.unit,
+                e_value=row.e_value,
             )
         )
 
