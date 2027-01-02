@@ -78,4 +78,10 @@ OBSERVED = {
         uncertainty=2.8e-40,
         unit="kg",
     ),
+    "rydberg_constant": ObservedValue(
+        name="R_inf",
+        value=10973731.568157,
+        uncertainty=0.000012,
+        unit="m^-1",
+    ),
 }

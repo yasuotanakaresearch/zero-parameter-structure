@@ -12,8 +12,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 from decimal import Decimal, getcontext
 
-from core.structural_constants import StructuralConstants
-from core.structural_electron import alpha_inverse, proton_mass_ratio
+from core.structural_constants import StructuralConstants, q, q_sharp, X, Y, P
+from core.structural_electron import PsiValues, alpha_inverse, proton_mass_ratio
+from core.structural_fano_response import FanoResponseIndices, FanoResponseTheory
 
 getcontext().prec = 56
 
@@ -44,63 +45,33 @@ class PsiGravity:
     psi_g_star: Fraction
 
 
-def compute_psi_gravity(constants: StructuralConstants, psi_ew: Fraction) -> PsiGravity:
-    """
-    Construct the structural Psi values for the gravity sector.
+def _compute_psi_gravity(denominator: Fraction) -> PsiGravity:
+    """Gravity v1.1: common direct index and branch-specific mass correction."""
+    C_G = X(q_sharp, -1) * Y(q_sharp)
+    P1, P2 = P(1), P(q)
 
-    Interpretation:
-    - psi_g      : global structural branching index for the gravity sector
-    - psi_g_star : residual suppression index for the gravitational coupling sector
-    """
-    R = constants.R
-    S = constants.S
-
-    # Gravity:
-    # global structural branching index for the gravity sector,
-    # representing the full coupled pathway of secondary binding,
-    # primary binding, and residual transfer across the fourfold base.
-    #
-    # Structure:
-    #
-    #     ΨG = [12 * (3R^2) * (4R) + 2R] / 4
-    #
-    # where:
-    # - 3R^2 : secondary-binding structure
-    # - 4R   : primary-binding structure
-    # - 2R   : minimal propagation pathway
-    # - /4   : normalization over the fourfold structural base
-    psi_g = (12 * (3 * R**2) * (4 * R) + 2 * R) / 4
-
-    # Gravitational residue:
-    # residual suppression index for the gravity sector,
-    # representing the small bridge residual remaining after
-    # hierarchical reduction of the dominant gravity pathway.
-    #
-    # Structural bridge:
-    #
-    #     ΨG0 = R・S^2 * (12*24)
-    #     ΨG* = 4ΨG - 3(1 + 1/ΨG0)
-    #
-    # Interpretation:
-    # - 4ΨG :
-    #     full fourfold propagation structure of the gravity sector
-    #
-    # - 3 :
-    #     dominant reduction of the primary propagation layer
-    #
-    # - 1/ΨG0 :
-    #     tiny residual bridge contribution inherited from
-    #     the electron-sector structural hierarchy
-    #
-    # ΨG* acts as the residual suppression scale governing
-    # the final correction channel of the gravitational coupling.
-    psi_g_0    = R * S**2 * (12*24)
-    psi_g_star = 4 * psi_g - 3 * (1 + 1 / psi_g_0)
+    psi_g = q_sharp * (C_G + P2 + P1 + Fraction(q_sharp, P2 + q_sharp))
+    psi_g_0 = q**2 * C_G + q_sharp * P2 + q
+    psi_g_star = psi_g_0 - 1 / denominator
 
     return PsiGravity(
-        psi_g=Fraction(psi_g),
-        psi_g_star=Fraction(psi_g_star),
+        psi_g=psi_g,
+        psi_g_star=psi_g_star,
     )
+
+
+def compute_psi_gravity(constants: StructuralConstants, psi_ew: PsiValues) -> PsiGravity:
+    """Electromagnetic baseline: D = C_G + q - 1/Psi_Gp."""
+    return _compute_psi_gravity(psi_ew.psi_Gp_hat)
+
+
+def compute_psi_gravity_snr(
+    constants: StructuralConstants,
+    indices: FanoResponseIndices,
+) -> PsiGravity:
+    """SNR extension: D = 2 / (Psi_p - Psi_p0)."""
+    denominator = q / (indices.psi_p - indices.psi_p0)
+    return _compute_psi_gravity(denominator)
 
 
 # =========================================================
@@ -116,6 +87,7 @@ class GravityResult:
     planck_mass: Decimal
     mp_value: Decimal
     me_value: Decimal
+    rydberg_constant: Decimal | None = None
 
 # =========================================================
 # Structural formulas
@@ -125,11 +97,12 @@ def sqrt_g(constants: StructuralConstants, psi: PsiGravity, alpha: Decimal) -> D
     """
     Compute the structural expression for sqrt(G).
 
-    sqrt(G) = alpha * S / (π * Psi_G)
+    sqrt(Ghat_SI) = 4 * alpha / (π * Psi_G)
+    G uses the SI numerical coefficient (1 kg, 1 m, 1 s).
+    Equivalent to the previous S-weighted relation at fixed R and S.
     """
-    S = fraction_to_decimal(constants.S)
     psi_g_val = fraction_to_decimal(psi.psi_g)
-    return alpha * S / (PI * psi_g_val)
+    return 4 * alpha / (PI * psi_g_val)
 
 
 def g_value(constants: StructuralConstants, psi: PsiGravity, alpha: Decimal) -> Decimal:
@@ -192,7 +165,7 @@ def mp_value(
 
     M_p = M_Pl * alpha^12 * (m_p / m_e)^2 * (1 + 1/Psi_g_star)^(-1/2)
     """
-    g_correction = Decimal((1 + 1 / psi.psi_g_star) ** (-1/2))
+    g_correction = fraction_to_decimal(psi.psi_g_star / (1 + psi.psi_g_star)).sqrt()
     return (m_pl * (alpha ** 12) * (mp_over_me ** 2) * g_correction)
 
 
@@ -207,7 +180,7 @@ def me_value(
 
     M_e = M_Pl * alpha^12 * (m_p / m_e) * (1 + 1/Psi_g_star)^(-1/2)
     """
-    g_correction = Decimal((1 + 1 / psi.psi_g_star) ** (-1/2))
+    g_correction = fraction_to_decimal(psi.psi_g_star / (1 + psi.psi_g_star)).sqrt()
     return (m_pl * (alpha ** 12) * mp_over_me * g_correction)
 
 
@@ -215,16 +188,39 @@ def me_value(
 # Main computation
 # =========================================================
 
+def rydberg_constant(me: Decimal, alpha: Decimal) -> Decimal:
+    """R_inf = m_e * alpha^2 * c / (2h), in m^-1."""
+    return me * alpha**2 * C / (2 * h)
+
+
 def compute_gravity(
     constants: StructuralConstants,
-    psi_electron: Fraction,
+    psi_electron: PsiValues,
 ) -> GravityResult:
-
+    """Electromagnetic baseline; existing entry point retained."""
     alpha = 1 / alpha_inverse(constants, psi_electron)
     mp_over_me = proton_mass_ratio(constants, psi_electron)
-
     psi_gravity = compute_psi_gravity(constants, psi_electron)
+    return _compute_gravity(constants, psi_gravity, alpha, mp_over_me)
 
+
+def compute_gravity_snr(
+    constants: StructuralConstants,
+    indices: FanoResponseIndices,
+    theory: FanoResponseTheory,
+) -> GravityResult:
+    """Gravity v1.1 with matched SNR charged inputs and mass correction."""
+    alpha = 1 / theory.alpha_inv
+    psi_gravity = compute_psi_gravity_snr(constants, indices)
+    return _compute_gravity(constants, psi_gravity, alpha, theory.proton_ratio)
+
+
+def _compute_gravity(
+    constants: StructuralConstants,
+    psi_gravity: PsiGravity,
+    alpha: Decimal,
+    mp_over_me: Decimal,
+) -> GravityResult:
     g_sq = sqrt_g(constants, psi_gravity, alpha)
     g_val = g_sq ** 2
 
@@ -244,5 +240,6 @@ def compute_gravity(
         planck_mass=m_pl,
         mp_value=mp,
         me_value=me,
+        rydberg_constant=rydberg_constant(me, alpha),
     )
 

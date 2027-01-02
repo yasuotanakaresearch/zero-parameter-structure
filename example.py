@@ -6,6 +6,7 @@ R and S, after which cosmological density ratios, electron-sector quantities,
 gravity, quark masses, neutrino masses, and Higgs/electroweak/strong-coupling
 scale relations are computed from the same fixed structural definitions.
 SNR v1.1 is evaluated separately using its Fano response prescriptions.
+Gravity v1.1 compares the electromagnetic and SNR charged-sector inputs.
 
 The file is organized into independent sections so that each section can later
 be transferred to a separate Jupyter Notebook cell with minimal modification.
@@ -291,23 +292,68 @@ me_gev = me_ev * 10**-9  # GeV
 
 
 # =========================================================
-# Gravity
+# Gravity — Paper 3 v1.1 (electromagnetic baseline)
 # =========================================================
 
-psi_g      = 8 * R * ((3 * R) * (3 * S) - P_MIN**2)
-psi_g0     = R * S**2 * (12 * 24)
-psi_g_star = 4 * psi_g - 3 * (1 + 1 / psi_g0)
+# The same direct gravity index is used for both charged sectors.
+psi_g = q_sharp * (CG + P2 + P1 + Fraction(q_sharp, P2 + q_sharp))
+psi_g0 = q**2 * CG + q_sharp * P2 + q
+psi_g_star = psi_g0 - 1 / psi_Gp_hat
 
-G_inv_sqrt = (1 / alpha) * A_d * math.pi * ((3 * R) * (3 * S) - P_MIN**2)
-sqrt_G     = 1/ G_inv_sqrt
-G          = sqrt_G**2
-alpha_Gp   = alpha**24 * mp_me**4 / (1 + 1 / psi_g_star)
-alpha_Ge   = alpha**24 * mp_me**2 / (1 + 1 / psi_g_star)
+# Recompute the charged inputs at Decimal precision for gravity only.
+# The earlier float-valued electromagnetic variables remain unchanged.
+gravity_pi = Decimal("3.14159265358979323846264338327950288419716939937510")
+gravity_h = Decimal("6.62607015e-34")
 
-g_corr = (1 + 1 / psi_g_star)**(-1/2)
-M_Pl   = math.sqrt(hbar * c / G)
-M_P    = M_Pl * alpha**12 * mp_me**2 * g_corr
-M_E    = M_Pl * alpha**12 * mp_me    * g_corr
+def gravity_decimal(x: Fraction) -> Decimal:
+    return Decimal(x.numerator) / Decimal(x.denominator)
+
+with localcontext() as gravity_ctx:
+    gravity_ctx.prec = 56
+    alpha_ele_inv = (4 * gravity_pi * gravity_decimal(B_alpha)
+                     * gravity_decimal(1 + 1 / psi_e))
+    mp_me_ele = alpha_ele_inv * gravity_decimal(A_d * (1 - 1 / psi_p))
+
+def gravity_values(alpha_inv_g: Decimal, mu: Decimal, z: Fraction):
+    """Common Gravity v1.1 formulas in SI; no observed values are used."""
+    with localcontext() as gravity_ctx:
+        gravity_ctx.prec = 56
+        alpha_g = 1 / alpha_inv_g
+        root = 4 * alpha_g / (gravity_pi * gravity_decimal(psi_g))
+        G_g = root**2
+        z_dec = gravity_decimal(z)
+        r = gravity_decimal(z / (1 + z)).sqrt()
+        mpl = (gravity_h / (2 * gravity_pi) * c / G_g).sqrt()
+        gp = alpha_g**24 * mu**4 / (1 + 1 / z_dec)
+        ge = alpha_g**24 * mu**2 / (1 + 1 / z_dec)
+        mp = mpl * alpha_g**12 * mu**2 * r
+        me = mpl * alpha_g**12 * mu * r
+        rydberg = me * alpha_g**2 * c / (2 * gravity_h)
+        return root, G_g, gp, ge, mpl, mp, me, rydberg
+
+gravity_ele = gravity_values(alpha_ele_inv, mp_me_ele, psi_g_star)
+sqrt_G, G, alpha_Gp, alpha_Ge, M_Pl, M_P, M_E, R_inf = gravity_ele
+
+def print_gravity(label, alpha_inv_g, mu, z, values):
+    print(label)
+    print("-" * len(label))
+    print(f"alpha^-1           = {alpha_inv_g:>20.15f}")
+    print(f"m_p / m_e          = {mu:>20.15f}")
+    print(f"Psi_G              = {psi_g}")
+    print(f"Psi_G*             = {z}")
+    # Avoid conversion of Decimal results to binary float.
+    rows = [
+        ("sqrt(G)", values[0], ""),
+        ("G", values[1], "m^3 kg^-1 s^-2"),
+        ("alpha_Gp", values[2], ""),
+        ("alpha_Ge", values[3], ""),
+        ("M_Pl", values[4], "kg"),
+        ("M_P", values[5], "kg"),
+        ("M_E", values[6], "kg"),
+    ]
+    for name, value, unit in rows:
+        print(f"{name:<18} = {value:>24.16e} {unit}")
+    print(f"{'R_inf':<18} = {values[7]:>24.8f} m^-1")
 
 
 # =========================================================
@@ -501,6 +547,20 @@ with localcontext() as snr_ctx:
 
 
 # =========================================================
+# Gravity — Paper 3 v1.1 (SNR extension)
+# =========================================================
+
+# Shared mass correction: D = 2/(Psi_p - Psi_p0).
+snr_D_gravity = q / (snr_psi_p - snr_psi_p0)
+snr_psi_g_star = psi_g0 - 1 / snr_D_gravity
+
+# Reuse the SNR charged-sector solution and the common gravity equations.
+gravity_snr = gravity_values(snr_alpha_inv, snr_mp_me, snr_psi_g_star)
+(snr_sqrt_G, snr_G, snr_alpha_Gp, snr_alpha_Ge,
+ snr_M_Pl, snr_M_P, snr_M_E, snr_R_inf) = gravity_snr
+
+
+# =========================================================
 # Output
 # =========================================================
 
@@ -565,19 +625,10 @@ def main() -> None:
     ])
     print()
 
-    print("Gravity")
-    print("-------")
-    print_rows([
-        ("Psi_G", psi_g, "", ".12f"),
-        ("Psi_G*", psi_g_star, "", ".12f"),
-        ("sqrt(G)", sqrt_G, "", ".12e"),
-        ("G", G, "", ".12e"),
-        ("alpha_Gp", alpha_Gp, "", ".12e"),
-        ("alpha_Ge", alpha_Ge, "", ".12e"),
-        ("M_Pl", M_Pl, "kg", ".12e"),
-        ("M_P", M_P, "kg", ".12e"),
-        ("M_E", M_E, "kg", ".12e"),
-    ])
+    print_gravity(
+        "Gravity v1.1 - Electromagnetic input (alpha_ele^-1)",
+        alpha_ele_inv, mp_me_ele, psi_g_star, gravity_ele,
+    )
     print()
 
     print("Quark masses v1.0")
@@ -678,6 +729,12 @@ def main() -> None:
         ("m_e c^2", snr_me_mev, "MeV"),
     ]:
         print(f"{label:<18} = {value:>20.15f} {unit:<8}")
+    print()
+
+    print_gravity(
+        "Gravity v1.1 - SNR input (alpha_snr^-1)",
+        snr_alpha_inv, snr_mp_me, snr_psi_g_star, gravity_snr,
+    )
     print()
 
     print("Note")
