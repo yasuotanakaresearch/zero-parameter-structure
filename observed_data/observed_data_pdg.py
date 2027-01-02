@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Optional
 
 
@@ -7,14 +8,14 @@ from typing import Optional
 # =========================================================
 
 DATASET_NAME = "Particle Data Group and paper-level reference values"
-DATASET_VERSION = "PDG 2025 / Paper 2 and Paper 6 reference set"
+DATASET_VERSION = "PDG 2025 / PDG 2026 electroweak / paper-level reference set"
 
 
 @dataclass(frozen=True)
 class ObservedValue:
     name: str
-    value: float
-    uncertainty: Optional[float] = None
+    value: float | Decimal
+    uncertainty: Optional[float | Decimal] = None
     unit: str = ""
     note: str = ""
 
@@ -39,45 +40,41 @@ PDG_OBSERVED = {
     ),
 
     # -----------------------------------------------------
-    # Paper 6: Higgs, electroweak, and strong coupling
-    # Central values follow the comparison table used in
-    # the Paper 6 manuscript.
+    # Paper 6: Weak-Boson Masses v1.0 (PDG 2026)
+    # The ratio is a separate tabulated PDG quantity.
+    # Derived vacuum and on-shell angle references are calculated in Paper 6.
     # -----------------------------------------------------
     "higgs_mass_gev_pdg": ObservedValue(
         name="m_H",
-        value=125.20,
+        value=125.13,
         uncertainty=0.11,
         unit="GeV",
-        note="Representative PDG Higgs-mass reference value",
-    ),
-    "electroweak_vev_gev": ObservedValue(
-        name="v",
-        value=246.2197,
-        unit="GeV",
-        note="Electroweak vacuum expectation value used in Paper 6",
-    ),
-    "electron_yukawa": ObservedValue(
-        name="y_e",
-        value=2.935028e-6,
-        note="Electron Yukawa reference value used in Paper 6",
-    ),
-    "weak_mixing_on_shell": ObservedValue(
-        name="sin^2(theta_W)",
-        value=0.2232027,
-        note="On-shell value derived from the listed W- and Z-boson masses",
+        note="PDG 2026 Higgs-boson mass",
     ),
     "w_mass_gev": ObservedValue(
         name="m_W",
-        value=80.3692,
+        value=80.3625,
+        uncertainty=0.0077,
         unit="GeV",
-        note="Representative W-boson mass reference value used in Paper 6",
+        note="PDG 2026 W-boson mass",
     ),
     "z_mass_gev": ObservedValue(
         name="m_Z",
-        value=91.1876,
+        value=91.1879,
+        uncertainty=0.0020,
         unit="GeV",
-        note="Representative Z-boson mass reference value used in Paper 6",
+        note="PDG 2026 Z-boson Breit-Wigner mass parameter",
     ),
+    "w_z_mass_ratio": ObservedValue(
+        name="m_W / m_Z",
+        value=0.88136,
+        uncertainty=0.00015,
+        note="PDG 2026 separately tabulated ratio, not the quotient of mass centers",
+    ),
+
+    # -----------------------------------------------------
+    # Independent strong-coupling reference (not used in Paper 6)
+    # -----------------------------------------------------
     "alpha_s_mz": ObservedValue(
         name="alpha_s(m_Z)",
         value=0.1180,
@@ -161,24 +158,4 @@ PAPER2_ALPHA_INV_RGE_REFERENCE = {
     "m_W": 128.06,     # RGE-generated reference
     "m_Z": 127.930,    # PDG 2025, MSbar, n_f = 5
     "m_t": 127.05,     # RGE-generated reference; threshold convention required
-}
-
-
-# Illustrative reference values for the Appendix-level alpha_s(Q)
-# scale-trend comparison in Paper 6. These are kept separate from
-# PDG_OBSERVED because the table is not presented as one uniform
-# high-order extraction with a single threshold convention.
-PAPER6_ALPHA_S_REFERENCE = {
-    "m_tau": 0.31740,
-    "m_b": 0.22426,
-    "5": 0.21291,
-    "10": 0.17815,
-    "20": 0.15341,
-    "35": 0.13805,
-    "m_W": 0.12030,
-    "m_Z": 0.11800,
-    "m_t": 0.10761,
-    "200": 0.10572,
-    "500": 0.09515,
-    "1000": 0.08847,
 }

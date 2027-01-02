@@ -84,4 +84,11 @@ OBSERVED = {
         uncertainty=0.000012,
         unit="m^-1",
     ),
+    "fermi_constant": ObservedValue(
+        name="G_F",
+        value=1.1663787e-5,
+        uncertainty=6.0e-12,
+        unit="GeV^-2",
+        note="CODATA 2022; Fermi coupling constant in natural units",
+    ),
 }

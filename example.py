@@ -3,10 +3,11 @@ End-to-end minimal example for Zero Parameter Structure.
 
 This script shows that the minimal causal-inheritance construction generates
 R and S, after which cosmological density ratios, electron-sector quantities,
-gravity, quark masses, neutrino masses, and Higgs/electroweak/strong-coupling
-scale relations are computed from the same fixed structural definitions.
+gravity, quark masses, neutrino masses, and weak-boson mass
+relations are computed from the same fixed structural definitions.
 SNR v1.1 is evaluated separately using its Fano response prescriptions.
-Gravity v1.1 compares the electromagnetic and SNR charged-sector inputs.
+Gravity v1.1 and Weak-Boson Masses v1.0 compare the electromagnetic and
+SNR charged-sector inputs.
 
 The file is organized into independent sections so that each section can later
 be transferred to a separate Jupyter Notebook cell with minimal modification.
@@ -427,28 +428,79 @@ sum_mnu = m_nu1_ev + m_nu2_ev + m_nu3_ev
 
 
 # =========================================================
-# Higgs, electroweak, and strong-coupling scales
+# Weak-Boson Masses v1.0 (electromagnetic input)
 # =========================================================
 
-# Higgs-sector base structure and fixed structural integers.
-B_H   = 12 * R * alpha2_transfer(alpha, 1, 2)
-Psi_H = 12 * (4 * (3 * R**2) + 3)
-Psi_v = 3**2 * Psi_H
+# The common CODATA 2022 electron mass is the energy-unit conversion
+# input of the w paper. Neither calculation uses the observed alpha.
+w_me_ev = Decimal("0.51099895069") * 10**6
 
-# Higgs and vacuum scales.
-mH_over_me = Fraction(1, 2) * B_H + Psi_H
-v_over_me  = B_H - Psi_v
-mH_GeV     = mH_over_me * me_gev
-v_GeV      = v_over_me  * me_gev
+# Exact common structural indices of w v1.0.
+C_H = X(q_sharp, -1) * Y(q**2)
+Psi_v = q_sharp**2 * C_H - 2*q_sharp - Fraction(1, q_sharp)
+w_T = q**4 + Fraction(q, q_sharp*q**4)
+w_A = q**2 * Y(q) - 1
+w_N = w_A + w_T/w_A
+w_F = w_N/(w_N-1)
+epsilon_W = 1/(C_H*w_T)
 
-# Electron Yukawa and weak-sector values.
-ye = math.sqrt(2) / v_over_me
-sin2_thetaW = 2 * math.pi * alpha * R**2 * (1 + 3**-3)
-cos_thetaW  = math.sqrt(1 - sin2_thetaW)
-mW_over_me  = (1 / ye) / R * (1 + 1 / Psi_v)
-mW_GeV      = mW_over_me * me_gev
-mZ_GeV      = mW_GeV / cos_thetaW
-alpha_s_mZ  = 1 - mW_GeV / mZ_GeV
+def weak_boson_values(alpha_inv_w: Decimal):
+    """Common w v1.0 formulas for both inverse-coupling inputs."""
+    with localcontext() as w_ctx:
+        w_ctx.prec = 56
+        # Reuse the high-precision pi and rational conversion defined above.
+        alpha_w = 1/alpha_inv_w
+        R_w = gravity_decimal(R)
+        me_w_gev = w_me_ev * Decimal("1e-9")
+        base = Decimal(X(q, +1)) * alpha_inv_w**2
+        mh_ratio = base + C_H
+        v_ratio = q*base - gravity_decimal(Psi_v)
+        mh = mh_ratio*me_w_gev
+        vev = v_ratio*me_w_gev
+        yukawa = Decimal(q).sqrt()/v_ratio
+        mw_ratio = v_ratio/(Decimal(q).sqrt()*R_w) * (
+            1 + gravity_decimal(epsilon_W)
+        )
+        mw = mw_ratio*me_w_gev
+        s2 = gravity_pi*alpha_w*gravity_decimal(q*R**2*w_F)
+        cw = (1-s2).sqrt()
+        mz = mw/cw
+        return base, mh_ratio, v_ratio, mh, vev, yukawa, s2, cw, mw_ratio, mw, mz
+
+weak_ele = weak_boson_values(alpha_ele_inv)
+(B_H, mH_over_me, v_over_me, mH_GeV, v_GeV, ye,
+ sin2_thetaW, cos_thetaW, mW_over_me, mW_GeV, mZ_GeV) = weak_ele
+
+def print_weak_boson(label, alpha_inv_w, values):
+    print(label)
+    print("-" * len(label))
+    print(f"alpha^-1          = {alpha_inv_w:>20.15f}")
+    rows = [
+        ("B_H", values[0], "", ".12f"),
+        ("m_H / m_e", values[1], "", ".15f"),
+        ("v / m_e", values[2], "", ".15f"),
+        ("m_H", values[3], "GeV", ".15f"),
+        ("v", values[4], "GeV", ".15f"),
+        ("y_e", values[5], "", ".15e"),
+        ("sin^2(theta_W)", values[6], "", ".15f"),
+        ("m_W / m_e", values[8], "", ".15f"),
+        ("m_W", values[9], "GeV", ".15f"),
+        ("m_Z", values[10], "GeV", ".15f"),
+    ]
+    # Keep Decimal precision rather than using the float-valued table helper.
+    for name, value, unit, fmt in rows:
+        print(f"{name:<18} = {value:{fmt}} {unit}")
+
+def print_weak_indices():
+    print("Weak-Boson Masses v1.0 - common structural indices")
+    print("-------------------------------------------------")
+    print(f"m_e c^2 (common CODATA input) = {w_me_ev/10**6:.11f} MeV")
+    for name, value in (
+        ("C_H", C_H), ("Psi_v", Psi_v), ("T", w_T), ("A", w_A),
+        ("N", w_N), ("F", w_F), ("epsilon_W", epsilon_W),
+    ):
+        print(f"{name:<18} = {value}")
+    print()
 
 
 # =========================================================
@@ -558,6 +610,16 @@ snr_psi_g_star = psi_g0 - 1 / snr_D_gravity
 gravity_snr = gravity_values(snr_alpha_inv, snr_mp_me, snr_psi_g_star)
 (snr_sqrt_G, snr_G, snr_alpha_Gp, snr_alpha_Ge,
  snr_M_Pl, snr_M_P, snr_M_E, snr_R_inf) = gravity_snr
+
+
+# =========================================================
+# Weak-Boson Masses v1.0 (SNR input)
+# =========================================================
+
+# The SNR solution changes alpha only; retain the same electron mass.
+weak_snr = weak_boson_values(snr_alpha_inv)
+(snr_B_H, snr_mH_over_me, snr_v_over_me, snr_mH_GeV, snr_v_GeV, snr_ye,
+ snr_sin2_thetaW, snr_cos_thetaW, snr_mW_over_me, snr_mW_GeV, snr_mZ_GeV) = weak_snr
 
 
 # =========================================================
@@ -673,23 +735,11 @@ def main() -> None:
     ])
     print()
 
-    print("Higgs, electroweak, and strong-coupling scales")
-    print("----------------------------------------------")
-    print_rows([
-        ("B_H", B_H, "", ".12f"),
-        ("Psi_H", Psi_H, "", ".0f"),
-        ("Psi_v", Psi_v, "", ".0f"),
-        ("m_H / m_e", mH_over_me, "", ".12f"),
-        ("v / m_e", v_over_me, "", ".12f"),
-        ("m_H", mH_GeV, "GeV", ".12f"),
-        ("v", v_GeV, "GeV", ".12f"),
-        ("y_e", ye, "", ".12e"),
-        ("sin^2(theta_W)", sin2_thetaW, "", ".12f"),
-        ("m_W / m_e", mW_over_me, "", ".12f"),
-        ("m_W", mW_GeV, "GeV", ".12f"),
-        ("m_Z", mZ_GeV, "GeV", ".12f"),
-        ("alpha_s(m_Z)", alpha_s_mZ, "", ".12f"),
-    ])
+    print_weak_indices()
+    print_weak_boson(
+        "Weak-Boson Masses v1.0 - Electromagnetic input (alpha_ele^-1)",
+        alpha_ele_inv, weak_ele,
+    )
     print()
 
     print("Cosmological and Local Kinematic Scales")
@@ -735,6 +785,22 @@ def main() -> None:
         "Gravity v1.1 - SNR input (alpha_snr^-1)",
         snr_alpha_inv, snr_mp_me, snr_psi_g_star, gravity_snr,
     )
+    print()
+
+    print_weak_boson(
+        "Weak-Boson Masses v1.0 - SNR input (alpha_snr^-1)",
+        snr_alpha_inv, weak_snr,
+    )
+    print()
+    print("Shift from electromagnetic input to SNR input (fixed m_e)")
+    print("--------------------------------------------------------")
+    with localcontext() as w_ctx:
+        w_ctx.prec = 56
+        for name, a, b in (
+            ("m_H", mH_GeV, snr_mH_GeV), ("v", v_GeV, snr_v_GeV),
+            ("m_W", mW_GeV, snr_mW_GeV), ("m_Z", mZ_GeV, snr_mZ_GeV),
+        ):
+            print(f"{name:<14} = {(b-a)*10**9:+.9f} eV")
     print()
 
     print("Note")

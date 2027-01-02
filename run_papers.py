@@ -34,7 +34,7 @@ PAPERS: tuple[Paper, ...] = (
     Paper(5, "Neutrino", "code.paper5_neutrino"),
     Paper(
         6,
-        "Higgs, Electroweak, and Strong Coupling",
+        "Weak-Boson Masses (v1.0)",
         "code.paper6_higgs_electroweak",
     ),
     Paper(
